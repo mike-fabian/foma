@@ -241,6 +241,7 @@ struct fsm *read_att(char *filename) {
 struct fsm *fsm_read_prolog (char *filename) {
     char buf [1024], temp [1024], in [128], out[128], *temp_ptr, *temp_ptr2;
     int arity, source, target, has_net;
+    size_t len;
     struct fsm *outnet;
     struct fsm_construct_handle *outh = NULL;
     FILE *prolog_file;
@@ -324,15 +325,21 @@ struct fsm *fsm_read_prolog (char *filename) {
 	    } else {
 		temp_ptr2 = strstr(temp_ptr, "\").");
 	    }
-	    strncpy(in, temp_ptr, (temp_ptr2 - temp_ptr));
-	    in[(temp_ptr2 - temp_ptr)] = '\0';
+	    len = (size_t)(temp_ptr2 - temp_ptr);
+	    if (len >= sizeof(in))
+		len = sizeof(in) - 1;
+	    strncpy(in, temp_ptr, len);
+	    in[len] = '\0';
 
 	    if (arity == 2) {
 		temp_ptr = strstr(temp_ptr2, ":\"");
 		temp_ptr += 2;
 		temp_ptr2 = strstr(temp_ptr, "\").");
-		strncpy(out, temp_ptr, (temp_ptr2 - temp_ptr));
-		out[(temp_ptr2 - temp_ptr)] = '\0';
+		len = (size_t)(temp_ptr2 - temp_ptr);
+		if (len >= sizeof(out))
+		    len = sizeof(out) - 1;
+		strncpy(out, temp_ptr, len);
+		out[len] = '\0';
 	    }
 	    if (arity == 1 && (strcmp(in, "?") == 0)) {
 		strcpy(in,"@_IDENTITY_SYMBOL_@");
